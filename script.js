@@ -3,13 +3,17 @@ const headerInput = document.querySelector('.header-input');
 const todoList = document.querySelector('.todo-list');
 const todoCompleted = document.querySelector('.todo-completed');
 
-const toDoData = [
-]
+let toDoData = JSON.parse(localStorage.getItem('todoData')) || [];
+const saveToLocalStorage = function() {
+    localStorage.setItem('todoData', JSON.stringify(toDoData));
+};
+
+
 const render = function () {
     todoList.innerHTML = ''
     todoCompleted.innerHTML = ''
 
-    toDoData.forEach(function (item) {
+    toDoData.forEach(function (item, index) {
         const li = document.createElement('li')
 
         li.classList.add('todo-item')
@@ -26,8 +30,14 @@ const render = function () {
             todoList.append(li)
         }
 
-        li.querySelector('.todo-complete').addEventListener('click', function(){
+        li.querySelector('.todo-complete').addEventListener('click', function () {
             item.completed = !item.completed
+            saveToLocalStorage();
+            render();
+        })
+        li.querySelector('.todo-remove').addEventListener('click', function () {
+            toDoData.splice(index, 1)
+            saveToLocalStorage();
             render()
         })
 
@@ -37,6 +47,9 @@ const render = function () {
 todoControl.addEventListener('submit', function (event) {
     event.preventDefault()
 
+        if (headerInput.value.trim() === '') {
+        return; 
+    }
     const newToDO = {
         text: headerInput.value,
         completed: false
@@ -44,5 +57,6 @@ todoControl.addEventListener('submit', function (event) {
 
     toDoData.push(newToDO)
     headerInput.value = ""
+    saveToLocalStorage();
     render()
 })
